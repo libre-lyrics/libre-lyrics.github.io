@@ -1,7 +1,7 @@
----
+﻿---
 import DocsLayout from '../../layouts/DocsLayout.astro';
 
-const codeMinPlugin = `<span class="kw">from</span> <span class="cls">librelyrics.modules.base</span> <span class="kw">import</span> LyricsModule, ModuleMeta
+const codeMinPlugin = `<span class="kw">import</span> re&#13;&#10;<span class="kw">from</span> <span class="cls">typing</span> <span class="kw">import</span> ClassVar&#13;&#10;<span class="kw">from</span> <span class="cls">librelyrics.modules.base</span> <span class="kw">import</span> LyricsModule, ModuleMeta, LyricsType, ModuleCapability
 <span class="kw">from</span> <span class="cls">librelyrics.models</span> <span class="kw">import</span> (
     LyricsResponse, LyricsLine, LyricsType, ModuleCapability
 )
@@ -32,7 +32,7 @@ const codeMinPlugin = `<span class="kw">from</span> <span class="cls">librelyric
             title=data[<span class="str">"title"</span>],
             artist=data[<span class="str">"artist"</span>],
             lyrics=lines,
-            source=<span class="arg">self</span>.meta().name,
+            source=<span class="arg">self</span>.META.id,
             synced=<span class="num">True</span>,
         )
 
@@ -82,7 +82,7 @@ const codeDefaultConfig = `<span class="dec">@staticmethod</span>
         <span class="str">"market"</span>: <span class="str">"US"</span>,
     }`;
 
-const codeUseConfig = `<span class="kw">def</span> <span class="fn">fetch</span>(<span class="arg">self</span>, <span class="arg">url</span>):
+const codeUseConfig = `<span class="kw">def</span> <span class="fn">fetch</span>(<span class="arg">self</span>):       <span class="cm"># v2: no url arg, use self.url</span>
     cfg = <span class="arg">self</span>.config          <span class="cm"># dict (merged defaults + user overrides)</span>
     sp_dc = cfg[<span class="str">"sp_dc"</span>]
     market = cfg.get(<span class="str">"market"</span>, <span class="str">"US"</span>)
@@ -116,12 +116,12 @@ const codeVerifyPlugin = `<span class="kw">from</span> <span class="cls">librely
 
 ll = LibreLyrics()
 <span class="kw">for</span> plugin <span class="kw">in</span> ll.list_plugins():
-    <span class="fn">print</span>(plugin.meta().name, plugin.meta().version)`;
+    <span class="fn">print</span>(plugin.META.id, plugin.META.name)`;
 ---
 
 <DocsLayout title="Plugins" currentPage="/docs/plugins">
   <h1 class="text-3xl font-bold text-white mb-2">Plugin Development</h1>
-  <p class="text-gray-400 mb-10 text-lg">LibreLyrics is plugin-first — every lyrics provider is a self-contained module. This guide shows how to build, configure, and distribute your own.</p>
+  <p class="text-gray-400 mb-10 text-lg">LibreLyrics is plugin-first â€” every lyrics provider is a self-contained module. This guide shows how to build, configure, and distribute your own.</p>
 
   <!-- How Plugins Work -->
   <section id="how-plugins-work" class="mb-12">
@@ -129,7 +129,7 @@ ll = LibreLyrics()
     <ol class="list-decimal list-inside text-gray-400 space-y-2">
       <li>On startup, LibreLyrics scans for installed packages that declare the <code class="text-brand-300 bg-surface-4 px-1.5 py-0.5 rounded text-xs font-mono">librelyrics.plugins</code> entry-point.</li>
       <li>Each discovered class is validated against the current API version.</li>
-      <li>When <code class="text-brand-300 bg-surface-4 px-1.5 py-0.5 rounded text-xs font-mono">fetch(url)</code> is called, the orchestrator matches the URL against every plugin's <code class="text-brand-300 bg-surface-4 px-1.5 py-0.5 rounded text-xs font-mono">url_regex</code> and dispatches to the first match.</li>
+      <li>When <code class="text-brand-300 bg-surface-4 px-1.5 py-0.5 rounded text-xs font-mono">fetch()</code> is called, the orchestrator matches the URL against every plugin's <code class="text-brand-300 bg-surface-4 px-1.5 py-0.5 rounded text-xs font-mono">url_regex</code> and dispatches to the first match.</li>
     </ol>
   </section>
 
@@ -145,7 +145,7 @@ ll = LibreLyrics()
     <h2 class="text-xl font-bold text-white mt-10 mb-4 pb-2 border-b border-white/[0.06]">ModuleMeta Reference</h2>
     <div class="code-block"><pre><code set:html={codeModuleMeta} /></pre></div>
     <div class="callout mt-4">
-      <strong class="text-brand-300">Important:</strong> If <code>api_version</code> doesn't match the host's <code>CURRENT_API_VERSION</code>, the plugin is rejected with <code>PluginAPIVersionError</code>.
+      <strong class="text-brand-300">Important:</strong> If <code>LIBRELYRICS_API_VERSION</code> doesn't match the host's <code>2</code>, the plugin is rejected with <code>plugin version mismatch warning</code>.
     </div>
   </section>
 
@@ -202,3 +202,4 @@ ll = LibreLyrics()
     <div class="code-block"><pre><code set:html={codeVerifyPlugin} /></pre><button class="copy-btn">Copy</button></div>
   </section>
 </DocsLayout>
+
